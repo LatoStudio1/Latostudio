@@ -739,8 +739,36 @@
       const pick = (i) => setActive(i);
       const titleStyle = { lineHeight: "1.05", fontFamily: "'Inter', sans-serif", fontWeight: 500, letterSpacing: "-0.03em" };
       return (
-        <div ref={wrapRef} className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 lg:gap-12 items-center">
-          <div className="hidden md:block md:col-span-7 md:order-2">
+        <div ref={wrapRef} className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-8 lg:gap-12 items-start">
+          <ul className="md:col-span-5 flex flex-col">
+            {services.map((row, i) => {
+              const on = i === active;
+              return (
+                <li key={row.title} className="border-b border-white/15">
+                  <button type="button" aria-expanded={on} onClick={() => pick(i)}
+                    className="svc-btn w-full text-left pt-5 md:pt-6 pb-3 md:pb-4 cursor-pointer">
+                    <span className="block text-xs md:text-sm font-body text-white/40 mb-1.5 md:mb-2" style={{ fontVariantNumeric: "tabular-nums" }}>{String(i + 1).padStart(2, "0")}</span>
+                    <span className="svc-title block text-[1.7rem] sm:text-3xl lg:text-[2.4rem]" style={{ ...titleStyle, letterSpacing: "-0.035em", textWrap: "balance", color: on ? "#fff" : undefined, transition: "color var(--d-ui) var(--ease-out)" }}>{row.title}</span>
+                  </button>
+                  <div style={{ display: "grid", gridTemplateRows: on ? "1fr" : "0fr", transition: "grid-template-rows 420ms var(--ease-out)" }}>
+                    <div style={{ overflow: "hidden" }}>
+                      <p className="text-white/60 font-body font-light text-sm md:text-base leading-relaxed pb-5 md:pb-6 max-w-xl" style={{ whiteSpace: "pre-line", textWrap: "pretty", opacity: on ? 1 : 0, transition: "opacity 300ms var(--ease-out)" }}>{row.body}</p>
+                      {on && (
+                        <div className="md:hidden pb-7">
+                          <div className="liquid-glass rounded-2xl overflow-hidden aspect-video">
+                            {row.isVideo
+                              ? <video src={row.gif} autoPlay loop muted playsInline preload="metadata" className="w-full h-full object-cover" />
+                              : <img src={row.gif} alt={row.title} decoding="async" className="w-full h-full object-cover" />}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="hidden md:block md:col-span-7 md:sticky md:top-28 md:mt-6">
             <div className="liquid-glass rounded-2xl overflow-hidden aspect-video relative">
               {services.map((row, i) => (
                 <div key={row.title} aria-hidden={i !== active ? "true" : undefined} className="absolute inset-0"
@@ -751,33 +779,7 @@
                 </div>
               ))}
             </div>
-            <p key={active} aria-live="polite" className="svc-body text-white/60 font-body font-light text-sm md:text-base leading-relaxed mt-5 md:mt-6 max-w-2xl md:min-h-[5.5rem]" style={{ whiteSpace: "pre-line", textWrap: "pretty" }}>{services[active].body}</p>
           </div>
-          <ul className="md:col-span-5 md:order-1 flex flex-col">
-            {services.map((row, i) => {
-              const on = i === active;
-              return (
-                <li key={row.title} className="border-t border-white/15 last:border-b">
-                  <button type="button" aria-pressed={on} onClick={() => pick(i)}
-                    className="svc-btn w-full text-left my-1.5 py-4 md:py-5 px-4 md:px-5 flex items-center justify-start md:justify-between gap-3 md:gap-4 cursor-pointer rounded-xl" style={{ background: on ? "#fff" : "transparent", transition: "background-color var(--d-ui) var(--ease-out)" }}>
-                    <span className="svc-title whitespace-nowrap text-[1.4rem] sm:text-3xl md:text-[1.35rem] lg:text-[1.8rem] xl:text-[2.35rem]" style={{ ...titleStyle, color: on ? "#0a0a0a" : undefined, transition: "color var(--d-ui) var(--ease-out)" }}>{row.title}</span>
-                    <span aria-hidden="true" className="hidden md:inline text-xl" style={{ color: "#0a0a0a", opacity: on ? 1 : 0, transform: on ? "translateX(0)" : "translateX(-6px)", transition: "opacity var(--d-ui) var(--ease-out), transform var(--d-ui) var(--ease-out)" }}>&#8594;</span>
-                    <span aria-hidden="true" className="md:hidden text-lg leading-none" style={{ color: on ? "#0a0a0a" : "rgba(255,255,255,0.45)", transition: "color var(--d-ui) var(--ease-out)" }}>&#8595;</span>
-                  </button>
-                  {on && (
-                    <div className="md:hidden pb-6 svc-body">
-                      <div className="liquid-glass rounded-2xl overflow-hidden aspect-video">
-                        {row.isVideo
-                          ? <video src={row.gif} autoPlay loop muted playsInline preload="metadata" className="w-full h-full object-cover" />
-                          : <img src={row.gif} alt={row.title} decoding="async" className="w-full h-full object-cover" />}
-                      </div>
-                      <p className="text-white/60 font-body font-light text-sm leading-relaxed mt-4" style={{ whiteSpace: "pre-line", textWrap: "pretty" }}>{row.body}</p>
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
         </div>
       );
     }
