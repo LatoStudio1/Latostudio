@@ -702,18 +702,25 @@
     // ── Hero ───────────────────────────────────────────────────────────────
     function Hero() {
       const isMobile = useIsMobile();
+      // Tall desktop screens (4K and up): scale the hero up with the viewport so the page
+      // keeps the same rhythm as a 1440p monitor instead of leaving a void under the carousel.
+      const [vh, setVh] = useState(null);
+      useEffect(() => { const on = () => setVh(window.innerHeight); on(); window.addEventListener("resize", on); return () => window.removeEventListener("resize", on); }, []);
+      const heroScale = (!vh || isMobile) ? 1 : Math.min(1.6, Math.max(1, vh / 1250));
+      const scaled = heroScale > 1.001;
+      const scaledPad = scaled ? (190 * heroScale + Math.max(0, vh - 946 * heroScale) / 3) / heroScale : null;
       const [mounted, setMounted] = useState(false);
       useEffect(() => { const go = () => setTimeout(() => setMounted(true), 50); if (window.__latoReady || !document.getElementById("lato-preload")) go(); else window.addEventListener("lato:ready", go, { once: true }); }, []);
       // Whole hero block rises from below in one move; the channels row follows a beat later.
       const heroUp = (delay, dur = 1.1, rise = 56) => ({ opacity: mounted ? 1 : 0, filter: mounted ? "blur(0px)" : "blur(12px)", transform: mounted ? "translateY(0px)" : `translateY(${rise}px)`, transition: `opacity ${dur}s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, filter ${dur}s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, transform ${dur + 0.1}s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms` });
       const fadeStyle = (delay) => ({ opacity: mounted ? 1 : 0, filter: mounted ? "blur(0px)" : "blur(10px)", transform: mounted ? "translateY(0px)" : "translateY(20px)", transition: `opacity var(--d-hero) var(--ease-out) ${delay}ms, filter var(--d-hero) var(--ease-out) ${delay}ms, transform var(--d-hero) var(--ease-out) ${delay}ms` });
       return (
-        <section className="relative overflow-hidden" style={{ height: "auto", minHeight: isMobile ? "640px" : "max(720px, 100svh)" }}>
+        <section className="relative overflow-hidden" style={{ height: "auto", minHeight: isMobile ? "640px" : "max(720px, calc(100svh - 110px))" }}>
           <video poster="uploads/brand/hero-light-poster.webp" ref={(el) => { if (el && !el.dataset.primed) { el.dataset.primed = "1"; el.muted = true; el.defaultMuted = true; el.setAttribute("muted", ""); el.setAttribute("playsinline", ""); el.setAttribute("webkit-playsinline", ""); const go = () => { const p = el.play(); if (p && p.catch) p.catch(() => {}); }; go(); el.addEventListener("loadeddata", go, { once: true }); el.addEventListener("canplay", go, { once: true }); } }} autoPlay loop muted playsInline preload="metadata" data-lazyvid className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none" style={{ objectPosition: "center 38%", maskImage: "linear-gradient(to bottom, black 0%, black 28%, rgba(0,0,0,0.75) 45%, rgba(0,0,0,0.45) 62%, rgba(0,0,0,0.2) 80%, rgba(0,0,0,0.06) 92%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 28%, rgba(0,0,0,0.75) 45%, rgba(0,0,0,0.45) 62%, rgba(0,0,0,0.2) 80%, rgba(0,0,0,0.06) 92%, transparent 100%)" }}>
             <source src="uploads/brand/hero-light.mp4?v=37" type="video/mp4" />
           </video>
           <div className="absolute bottom-0 left-0 right-0 pointer-events-none z-0" style={{ height: "760px", background: "linear-gradient(to bottom, transparent 0%, rgba(10,10,10,0.2) 40%, rgba(10,10,10,0.3) 70%, transparent 100%)" }} />
-          <div className="relative z-10 flex flex-col items-center text-center pt-[110px] md:pt-[max(190px,calc((100svh_-_946px)/3_+_190px))]">
+          <div className="relative z-10 flex flex-col items-center text-center pt-[110px] md:pt-[max(190px,calc((100svh_-_946px)/3_+_190px))]" style={scaled ? { zoom: heroScale, paddingTop: `${scaledPad}px` } : undefined}>
             <div className="flex flex-col items-center w-full" style={heroUp(0)}>
             <h1 className="w-full max-w-6xl mx-auto px-4 mb-6">
               <span className="block whitespace-nowrap text-[7.4vw] min-[520px]:text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-hero font-medium text-white leading-[1.05]" style={{ letterSpacing: "-0.038em" }}>We <span style={{ fontFamily: "'Instrument Serif', serif", fontWeight: 400, fontStyle: "italic", fontSize: "1.1em", letterSpacing: "0.01em" }}>handle</span> the channel.</span>
