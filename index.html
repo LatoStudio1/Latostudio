@@ -428,7 +428,7 @@
             opacity: scrolled ? 1 : 0, transition: "opacity var(--d-ui) var(--ease-out)"
           }} />
           <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="flex items-center cursor-pointer">
-            <img src="uploads/brand/logo-lato-studio.png" alt="Lato Studio" style={{ height: "40px", width: "auto", objectFit: "contain", display: "block" }} />
+            <img src="uploads/brand/logo-lato-studio.png" alt="Lato Studio" className="block w-[46px] object-cover object-left md:w-auto md:object-contain" style={{ height: "40px" }} />
           </a>
           <div ref={pillWrapRef} className="hidden md:flex liquid-glass rounded-lg px-1.5 py-1 items-center gap-1 relative">
             <span aria-hidden="true" style={{
@@ -1634,7 +1634,7 @@
       useEffect(() => {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const ease = "cubic-bezier(0.16, 1, 0.3, 1)";
-        const heads = [...document.querySelectorAll("#root section h2")].filter(h => !h.dataset.split);
+        const heads = [...document.querySelectorAll("#root section h2")].filter(h => !h.dataset.split && h.classList.contains("lg:text-7xl")); // only the big section titles
         const timers = [];
         const obs = new IntersectionObserver((entries) => {
           entries.forEach(en => {
