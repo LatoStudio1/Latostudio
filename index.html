@@ -162,6 +162,7 @@
     @keyframes lp-fill { to { transform: scaleX(0.92); } }
     @keyframes lp-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
     @media (prefers-reduced-motion: reduce) { #lato-preload img, #lato-preload .lp-bar span { animation: none; } }
+    #contact-form input:focus-visible, #contact-form textarea:focus-visible { outline: 2px solid rgba(155,92,255,0.85) !important; outline-offset: 2px; }
     /* Film grain over videos and background (below the navbar) */
     body::after {
       content: ""; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
@@ -306,7 +307,7 @@
 
     // ── FadeIn ─────────────────────────────────────────────────────────────
     // Nothing below the hero may arrive before the hero's own sequence has finished.
-    const HERO_SETTLED = 2600; // ms after load: hero block lands ~1200, channels row ~2850 (slow ease tail)
+    const HERO_SETTLED = 900; // ms after load: only content already on screen waits for the hero block
     const startedAt = performance.now();
 
     function FadeIn({ children, delay = 0, className = "", threshold = 0.1, rootMargin = "0px 0px -80px 0px", rise = 48, dur = 1 }) {
@@ -396,11 +397,11 @@
         return () => { window.removeEventListener("resize", measure); clearTimeout(t); };
       }, [active]);
       useEffect(() => {
-        const sections = [["Home", null],["Services","capabilities"],["Portfolio","our-work"],["Contacts","contact"]];
+        const sections = [["Home", null],["Services","capabilities"],["Work","our-work"],["Contact","contact"]];
         const onScroll = () => {
           const scrollY = window.scrollY + 120;
           const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 100;
-          if (atBottom) { setActive("Contacts"); return; }
+          if (atBottom) { setActive("Contact"); return; }
           let current = "Home";
           for (const [label, id] of sections) {
             if (!id) continue;
@@ -437,12 +438,12 @@
               opacity: pill.width ? 1 : 0, pointerEvents: "none",
               transition: "transform var(--d-ui) var(--ease-in-out), width var(--d-ui) var(--ease-in-out), opacity var(--d-ui) var(--ease-out)"
             }} />
-            {[["Home","#"],["Services","#capabilities"],["Portfolio","#our-work"],["Contacts","#contact"]].map(([label, href]) => (
+            {[["Home","#"],["Services","#capabilities"],["Work","#our-work"],["Contact","#contact"]].map(([label, href]) => (
               <a key={label} href={href} data-nav={label} className="px-3 py-1.5 text-sm font-semibold font-mono uppercase tracking-[0.01em] rounded-md relative"
                 style={{ color: active === label ? "#000" : "rgba(255,255,255,0.75)", transition: "color var(--d-ui) var(--ease-out)" }}>{label}</a>
             ))}
           </div>
-          <a href="#contact" className="md:hidden flex items-center gap-1 bg-white text-black rounded-md px-3.5 py-1.5 text-sm font-semibold font-mono uppercase tracking-[0.01em]">Contacts</a>
+          <a href="#contact" className="md:hidden flex items-center gap-1 bg-white text-black rounded-md px-3.5 py-1.5 text-sm font-semibold font-mono uppercase tracking-[0.01em]">Contact</a>
         </nav>
       );
     }
@@ -781,7 +782,7 @@
                 <li key={row.title} className="border-b border-white/15">
                   <button type="button" aria-expanded={on} onClick={() => pick(i)}
                     className="svc-btn w-full text-left pt-5 md:pt-6 pb-3 md:pb-4 cursor-pointer">
-                    <span className="block text-xs md:text-sm font-mono text-white/40 mb-1.5 md:mb-2" style={{ fontVariantNumeric: "tabular-nums" }}>{String(i + 1).padStart(2, "0")}</span>
+                    <span className="block text-xs md:text-sm font-mono text-white/55 mb-1.5 md:mb-2" style={{ fontVariantNumeric: "tabular-nums" }}>{String(i + 1).padStart(2, "0")}</span>
                     <span className="svc-title block text-[1.7rem] sm:text-3xl lg:text-[2.4rem]" style={{ ...titleStyle, letterSpacing: "-0.035em", textWrap: "balance", color: on ? "#fff" : undefined, transition: "color var(--d-ui) var(--ease-out)" }}>{row.title}</span>
                   </button>
                   <div style={{ display: "grid", gridTemplateRows: on ? "1fr" : "0fr", transition: "grid-template-rows 420ms var(--ease-out)" }}>
@@ -874,10 +875,10 @@
             }} />
           ), document.body)}
           <div className="relative max-w-7xl mx-auto">
-            <FadeIn className="text-center mb-12 md:mb-16" rise={140} dur={1.6}>
+            <FadeIn className="text-center mb-12 md:mb-16" rise={80} dur={1.1}>
               <h2 className="text-[2.5rem] sm:text-5xl md:text-6xl lg:text-7xl text-white leading-[0.98]" style={{ fontFamily: "'alfabet', 'Inter', sans-serif", fontWeight: 700, letterSpacing: "-0.03em" }}>Services</h2>
             </FadeIn>
-            <FadeIn rise={140} dur={1.6} delay={120}><ServiceSwitcher services={rows.filter(r => !r.heading)} /></FadeIn>
+            <FadeIn rise={80} dur={1.1} delay={100}><ServiceSwitcher services={rows.filter(r => !r.heading)} /></FadeIn>
           </div>
         </section>
 
@@ -1003,7 +1004,7 @@
           onMouseEnter={() => rampTo(0.35)} onMouseLeave={() => rampTo(1)}>
           <div ref={trackRef} className="flex gap-4 ow-track" style={{ width: "max-content", animation: `ow-scroll-${reverse ? "rev" : "fwd"} ${speed} linear infinite`, animationPlayState: paused ? "paused" : "running" }}>
             {items.map((src, i) => (
-              <div key={i} role="button" tabIndex={0}
+              <div key={i} role="button" tabIndex={i < images.length ? 0 : -1} aria-hidden={i < images.length ? undefined : "true"}
                 onPointerDown={(e) => { e.currentTarget.style.transform = "scale(0.975)"; }}
                 onPointerUp={(e) => { e.currentTarget.style.transform = e.pointerType === "touch" ? "scale(1)" : "scale(1.04)"; }}
                 onClick={(e) => { if (drag.current.moved) { drag.current.moved = false; return; } onOpen && onOpen(src, e.currentTarget.getBoundingClientRect()); }}
@@ -1041,15 +1042,24 @@
       ? t.split("🇮🇹").flatMap((piece, k, arr) => k < arr.length - 1 ? [piece, <ItFlag key={k} />] : [piece])
       : t;
     // Before/after toggle that flips on its own until the visitor picks a side
+    // Shows the "after" once, when the card is properly on screen; then it is the visitor's
     function useFlip() {
       const [after, setAfter] = useState(false);
-      const [touched, setTouched] = useState(false);
+      const touched = useRef(false);
+      const ref = useRef(null);
       useEffect(() => {
-        if (touched) return;
-        const t = setInterval(() => setAfter((a) => !a), 3200);
-        return () => clearInterval(t);
-      }, [touched]);
-      return [after, (v) => { setTouched(true); setAfter(v); }];
+        const el = ref.current;
+        if (!el) return;
+        let t;
+        const obs = new IntersectionObserver(([e]) => {
+          if (!e.isIntersecting || touched.current) return;
+          obs.disconnect();
+          t = setTimeout(() => { if (!touched.current) setAfter(true); }, 1400);
+        }, { threshold: 0.6 });
+        obs.observe(el);
+        return () => { obs.disconnect(); clearTimeout(t); };
+      }, []);
+      return [after, (v) => { touched.current = true; setAfter(v); }, ref];
     }
     // Counts a number to its new value whenever the target changes
     function useCount(target) {
@@ -1082,9 +1092,9 @@
       );
     }
     // One shape for every proof: the visual on top, then what it is and the number
-    function ProofCard({ visual, kind, big, foot, toggle }) {
+    function ProofCard({ visual, kind, big, foot, toggle, cardRef }) {
       return (
-        <div className="liquid-glass rounded-2xl overflow-hidden h-full flex flex-col">
+        <div ref={cardRef} className="liquid-glass rounded-2xl overflow-hidden h-full flex flex-col">
           <div className="relative aspect-video overflow-hidden bg-[#0a0a0a]">{visual}</div>
           <div className="p-5 md:p-6 flex flex-col flex-1">
             <div className="flex items-center justify-between gap-3 min-h-[38px]">
@@ -1100,10 +1110,9 @@
     const fmtVph = (v) => v >= 1000 ? (v / 1000).toFixed(1) + "K" : (v < 100 && v % 1 ? v.toFixed(1) : Math.round(v).toString());
 
     function ThumbChangeCard() {
-      const [after, pick] = useFlip();
-      const shown = useCount(after ? 1100 : 60);
+      const [after, pick, flipRef] = useFlip();
       return (
-        <ProofCard
+        <ProofCard cardRef={flipRef}
           visual={<>
             {[["before", "uploads/titles/castagna-before.webp"], ["after", "uploads/titles/castagna-after.webp"]].map(([k, src]) => (
               <img key={k} src={`${src}?v=${_v}`} alt={`Thumbnail ${k} the change, Giuseppe Castagna`} loading="lazy" decoding="async"
@@ -1114,17 +1123,16 @@
           toggle={<FlipToggle after={after} pick={pick} label="Show thumbnail before or after the change" />}
           kind="Thumbnail change"
           big="+1,809%"
-          foot={<>Views per hour: <span className="font-medium" style={{ color: after ? PROOF_GREEN : "#fff", transition: "color var(--d-ui) var(--ease-out)", fontVariantNumeric: "tabular-nums" }}>{fmtVph(shown)}</span></>}
+          foot={<>Views per hour: <span className="text-white font-medium" style={{ fontVariantNumeric: "tabular-nums" }}>60</span> → <span className="font-medium" style={{ color: PROOF_GREEN, fontVariantNumeric: "tabular-nums" }}>1.1K</span></>}
         />
       );
     }
 
     function TitleChangeCard() {
-      const [after, pick] = useFlip();
+      const [after, pick, flipRef] = useFlip();
       const cur = after ? velascaTest.after : velascaTest.before;
-      const shown = useCount(cur.vph);
       return (
-        <ProofCard
+        <ProofCard cardRef={flipRef}
           visual={<>
             <img src={`uploads/titles/velasca-bg.webp?v=${_v}`} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover pointer-events-none" style={{ opacity: 0.32, filter: "blur(8px)", transform: "scale(1.08)" }} />
             <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.35), rgba(0,0,0,0.65))" }} />
@@ -1140,7 +1148,7 @@
           toggle={<FlipToggle after={after} pick={pick} label="Show title before or after the change" />}
           kind="Title change"
           big={velascaTest.lift}
-          foot={<>Views per hour: <span className="font-medium" style={{ color: after ? PROOF_GREEN : "#fff", transition: "color var(--d-ui) var(--ease-out)", fontVariantNumeric: "tabular-nums" }}>{shown.toFixed(1)}</span></>}
+          foot={<>Views per hour: <span className="text-white font-medium" style={{ fontVariantNumeric: "tabular-nums" }}>{velascaTest.before.vph}</span> → <span className="font-medium" style={{ color: PROOF_GREEN, fontVariantNumeric: "tabular-nums" }}>{velascaTest.after.vph}</span></>}
         />
       );
     }
@@ -1151,7 +1159,7 @@
           visual={<video src={video} autoPlay loop muted playsInline preload="metadata" data-lazyvid className="absolute inset-0 w-full h-full object-cover" aria-label="A/B title test report for Ascensore" />}
           kind="A/B title test"
           big="51.6%"
-          foot="Share of watch time won by the new title"
+          foot="Share of watch time won by the new title in YouTube's A/B test"
         />
       );
     }
@@ -1197,18 +1205,17 @@
             </FadeIn>
             <FadeIn className="mt-20 md:mt-24">
               <h2 className="text-3xl md:text-4xl lg:text-5xl text-white leading-[1.02] text-center mb-10 md:mb-12" style={{ fontFamily: "'alfabet', 'Inter', sans-serif", fontWeight: 700, letterSpacing: "-0.03em" }}>Collaborators</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 border-b border-white/15">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-x-8 border-b border-white/15">
                 {[
                   { service: "Thumbnail", people: ["Alessio Orlando", "Luca Terenzi", "Matteo Polito"] },
-                  { service: "Copy & Title", people: ["Alessio Orlando", "Luca Terenzi", "Federico Stompo", "Simone Piccolo"] },
-                  { service: "Strategy", people: ["Federico Stompo", "Alessio Orlando", "Simone Piccolo"] },
-                  { service: "Video Edit", people: ["Lorenzo Stabile", "Gabriele Maone", "Giacomo Canova"] },
+                  { service: "Title & Packaging", people: ["Alessio Orlando", "Luca Terenzi", "Federico Stompo", "Simone Piccolo"] },
+                  { service: "Video Editing", people: ["Lorenzo Stabile", "Gabriele Maone", "Giacomo Canova"] },
                   { service: "Videomaking", people: ["Lorenzo Stabile", "Gabriele Maone"] },
-                  { service: "Consulting", people: ["Federico Stompo", "Alessio Orlando", "Simone Piccolo"] },
+                  { service: "Consulting & Strategy", people: ["Federico Stompo", "Alessio Orlando", "Simone Piccolo"] },
                 ].map((r) => (
-                  <div key={r.service} className="border-t border-white/15 py-6 md:py-8">
-                    <h3 className="text-white text-xl md:text-3xl" style={{ fontFamily: "'Inter', sans-serif", fontWeight: 500, letterSpacing: "-0.02em" }}>{r.service}</h3>
-                    <p className="text-white/65 font-body font-light text-sm md:text-lg mt-2 leading-relaxed">{r.people.join(" · ")}</p>
+                  <div key={r.service} className="border-t border-white/15 py-5 md:py-6">
+                    <h3 className="text-white text-lg md:text-xl" style={{ fontFamily: "'Inter', sans-serif", fontWeight: 500, letterSpacing: "-0.02em" }}>{r.service}</h3>
+                    <p className="text-white/65 font-body font-light text-sm md:text-base mt-2 leading-relaxed">{r.people.join(" · ")}</p>
                   </div>
                 ))}
               </div>
@@ -1221,7 +1228,7 @@
     // ── Bridge into the contact form ─────────────────────────────────────
     function ContactBridge() {
       return (
-        <section className="relative z-10 pt-10 md:pt-16 pb-6 md:pb-8 px-6 md:px-12 lg:px-16 overflow-x-clip">
+        <section className="relative pt-10 md:pt-16 pb-6 md:pb-8 px-6 md:px-12 lg:px-16 overflow-x-clip" style={{ zIndex: 5 }}>
           <div className="max-w-7xl mx-auto">
               <div className="relative">
                 {/* wave lines behind the bridge to the contact form, faded top and bottom */}
@@ -1250,7 +1257,10 @@
       const [lightbox, setLightbox] = useState(null); // { src, origin }
       const [shown, setShown] = useState(false);      // drives the enter/exit path
       const closeTimer = useRef(null);
+      const lastFocus = useRef(null);
+      const closeBtn = useRef(null);
       const open = (src, rect) => {
+        lastFocus.current = document.activeElement;
         clearTimeout(closeTimer.current);
         // anchor the surface to the thumbnail it came from (spatial consistency)
         const origin = rect ? `${rect.left + rect.width / 2}px ${rect.top + rect.height / 2}px` : "50% 50%";
@@ -1259,8 +1269,9 @@
       };
       const close = () => {
         setShown(false); // exits along the same path it entered
-        closeTimer.current = setTimeout(() => setLightbox(null), 260);
+        closeTimer.current = setTimeout(() => { setLightbox(null); if (lastFocus.current && lastFocus.current.focus) lastFocus.current.focus({ preventScroll: true }); }, 260);
       };
+      useEffect(() => { if (lightbox && closeBtn.current) closeBtn.current.focus({ preventScroll: true }); }, [lightbox]);
       useEffect(() => () => clearTimeout(closeTimer.current), []);
       useEffect(() => {
         if (!lightbox) return;
@@ -1276,7 +1287,7 @@
           <div className="max-w-7xl mx-auto">
               <FadeIn className="text-center mb-12 md:mb-16">
                 <h2 className="text-[2.5rem] sm:text-5xl md:text-6xl lg:text-7xl text-white leading-[0.98]" style={{ fontFamily: "'alfabet', 'Inter', sans-serif", fontWeight: 700, letterSpacing: "-0.03em", textWrap: "balance" }}>Proven by the numbers.</h2>
-                <p className="text-white/60 font-body font-light text-base md:text-lg leading-relaxed max-w-xl mx-auto mt-4 md:mt-5" style={{ textWrap: "balance" }}>Every test compares two different ideas. Knowing which ones are worth testing is our job.</p>
+                <p className="text-white/75 font-body font-light text-lg md:text-2xl leading-snug max-w-2xl mx-auto mt-5 md:mt-6" style={{ textWrap: "balance" }}>Every test compares two different ideas. Knowing which ones are worth testing is our job.</p>
               </FadeIn>
               <TitleExamples />
               <FadeIn className="mt-12 md:mt-16 flex flex-col items-center gap-5 md:gap-6 text-center">
@@ -1315,7 +1326,7 @@
                 }}>
                 <img src={lightbox.src} alt="YouTube thumbnail designed by Lato Studio" className="rounded-xl" style={{ display: "block", maxWidth: "100%", maxHeight: "calc(86vh - 20px)", objectFit: "contain" }} />
               </div>
-              <button onClick={close} aria-label="Close"
+              <button ref={closeBtn} onClick={close} aria-label="Close"
                 className="liquid-glass-strong rounded-md flex items-center justify-center absolute"
                 style={{
                   top: "20px", right: "20px", width: "46px", height: "46px", color: "#fff", cursor: "pointer", border: "none",
@@ -1515,8 +1526,13 @@
       const handle = (e) => setForm({ ...form, [e.target.name]: e.target.value });
       const submit = async (e) => {
         e.preventDefault();
-        setSubmitting(true);
         setError("");
+        const ch = form.channel.trim();
+        if (ch && !/(youtube\.com|youtu\.be|^@)/i.test(ch)) {
+          setError("Please paste your YouTube channel link (youtube.com/@…) or your @handle.");
+          return;
+        }
+        setSubmitting(true);
         try {
           const res = await fetch("https://formspree.io/f/mkoernla", {
             method: "POST",
@@ -1546,6 +1562,7 @@
             <FadeIn className="text-center">
               <h2 className="text-[2.5rem] sm:text-5xl md:text-6xl lg:text-7xl text-white leading-[0.98]" style={{ fontFamily: "'alfabet', 'Inter', sans-serif", fontWeight: 700, letterSpacing: "-0.03em" }}>Let's talk.</h2>
               <p className="text-white/70 font-body font-light text-lg md:text-xl leading-snug mt-4 md:mt-5 mx-auto md:whitespace-nowrap" style={{ textWrap: "balance" }}>Send us your channel and tell us where you want it to go.</p>
+              <p className="text-white/45 font-body font-light text-base md:text-lg leading-snug mt-1.5">We reply by email within 2 working days.</p>
             </FadeIn>
             <div id="contact-form" className="mt-10 md:mt-12" style={{ scrollMarginTop: "110px" }}>
             {sent ? (
@@ -1556,7 +1573,7 @@
                 transition: "opacity var(--d-panel) var(--ease-out), transform var(--d-panel) var(--ease-out), filter var(--d-panel) var(--ease-out)"
               }}>
                 <p className="text-white font-hero font-bold text-2xl mb-2">Message sent</p>
-                <p className="text-white/60 font-body font-light text-sm">We'll get back to you shortly.</p>
+                <p className="text-white/60 font-body font-light text-sm md:text-base" style={{ textWrap: "balance" }}>We'll reply by email within 2 working days. In a hurry? Write to <a href="mailto:info.latostudio@gmail.com" className="underline text-white/85 hover:text-white">info.latostudio@gmail.com</a>.</p>
               </div>
             ) : (
               <FadeIn delay={100}>
@@ -1572,15 +1589,15 @@
                     <label className="block"><Label>Email</Label>
                       <input name="email" type="email" autoComplete="email" placeholder="you@email.com" value={form.email} onChange={handle} required style={inputStyle} onFocus={focusOn} onBlur={focusOff} /></label>
                   </div>
-                  <label className="block"><Label>Channel link (optional)</Label>
+                  <label className="block"><Label>Channel link (recommended)</Label>
                     <input name="channel" type="text" inputMode="url" placeholder="youtube.com/@yourchannel" value={form.channel} onChange={handle} style={inputStyle} onFocus={focusOn} onBlur={focusOff} /></label>
                   <label className="block"><Label>Message</Label>
                     <textarea name="message" placeholder="Tell us about your channel and where you want it to go" value={form.message} onChange={handle} required rows={6} style={{ ...inputStyle, resize: "none", minHeight: "160px" }} onFocus={focusOn} onBlur={focusOff} /></label>
-                  <p className="font-body font-normal text-xs leading-relaxed text-center" style={{ color: "rgba(255,255,255,0.6)", textWrap: "balance" }}>
+                  <p className="font-body font-normal text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.6)", textWrap: "pretty" }}>
                     We use your name, email address and message to respond to your enquiry. Read our <a href="privacy" className="underline hover:text-white transition-colors" style={{ color: "rgba(255,255,255,0.85)" }}>Privacy Policy</a> for details.
                   </p>
-                  {error && <p className="text-red-400 text-xs font-body">{error}</p>}
-                  <div>
+                  <p role="alert" aria-live="polite" className="text-red-300 text-sm font-body empty:hidden">{error}</p>
+                  <div className="mt-2">
                     <button type="submit" disabled={submitting} className="w-full bg-white text-black font-mono font-semibold uppercase tracking-[0.01em] text-sm md:text-base rounded-md px-6 py-3.5 hover:bg-white/85 transition-colors disabled:opacity-60 disabled:cursor-not-allowed">{submitting ? "Sending..." : "Send message"}</button>
                   </div>
                 </form>
@@ -1596,7 +1613,7 @@
     function CtaFooter() {
       const cols = [
         [["Privacy & Cookies", "privacy"], ["Terms", "terms"]],
-        [["Instagram", "https://www.instagram.com/lato__studio/"], ["TikTok", "https://tiktok.com"], ["LinkedIn", "https://www.linkedin.com/company/lato-studio-youtube-agency/"]],
+        [["Instagram", "https://www.instagram.com/lato__studio/"], ["TikTok", "https://www.tiktok.com/@lato_studio"], ["LinkedIn", "https://www.linkedin.com/company/lato-studio-youtube-agency/"]],
       ];
       return (
         <footer className="relative w-full mt-10 md:mt-16">
@@ -1621,7 +1638,7 @@
                 ))}
               </nav>
             </div>
-            <p className="mt-8 md:mt-10 text-white/45 text-xs md:text-sm font-body leading-relaxed">© 2026 Lato Studio — Via Fabio Filzi 16, Canegrate (MI) — VAT IT13483050962 — <a href="mailto:info.latostudio@gmail.com" className="text-white/45 hover:text-white transition-colors">info.latostudio@gmail.com</a></p>
+            <p className="mt-8 md:mt-10 text-white/55 text-xs md:text-sm font-body leading-relaxed">© 2026 Lato Studio — Via Fabio Filzi 16, Canegrate (MI) — VAT IT13483050962 — <a href="mailto:info.latostudio@gmail.com" className="text-white/55 hover:text-white transition-colors">info.latostudio@gmail.com</a></p>
           </div>
         </footer>
       );
