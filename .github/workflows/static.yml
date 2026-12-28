@@ -33,7 +33,7 @@ jobs:
           node-version: 20
       - name: Prerender the page
         run: |
-          npm install --no-save --no-package-lock --no-audit --no-fund --prefix "$RUNNER_TEMP/prerender" typescript@5.6.3 react@18.3.1 react-dom@18.3.1 || echo "::warning::Could not install prerender tools"
+          npm install --no-save --no-package-lock --no-audit --no-fund --prefix "$RUNNER_TEMP/prerender" typescript@5.6.3 react@18.3.1 react-dom@18.3.1 tailwindcss@3.4.17 || echo "::warning::Could not install prerender tools"
           NODE_PATH="$RUNNER_TEMP/prerender/node_modules" node build/prerender.cjs
       - name: Setup Pages
         uses: actions/configure-pages@v5

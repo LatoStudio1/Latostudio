@@ -65,6 +65,35 @@ function build(html) {
   return page;
 }
 
+// Replaces the Tailwind CDN (a ~400KB script that builds the styles in every visitor's
+// browser) with one small pre-built CSS file. The config is read from index.html itself,
+// so there is a single source of truth. If anything fails, the CDN stays and the site works.
+function buildTailwind(file) {
+  const os = require("os");
+  const { execFileSync } = require("child_process");
+  let html = fs.readFileSync(file, "utf8");
+  const tag = /<script src="https:\/\/cdn\.tailwindcss\.com"><\/script>\s*<script>\s*([\s\S]*?)<\/script>/;
+  const m = html.match(tag);
+  if (!m) throw new Error("Tailwind CDN block not found");
+  const config = new Function("var tailwind = {};\n" + m[1] + "\nreturn tailwind.config || {};")();
+  config.content = [file];
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tw-"));
+  const cfgPath = path.join(tmp, "tailwind.config.cjs");
+  const inPath = path.join(tmp, "in.css");
+  fs.writeFileSync(cfgPath, "module.exports = " + JSON.stringify(config) + ";\n");
+  fs.writeFileSync(inPath, "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n");
+  const cli = require.resolve("tailwindcss/lib/cli.js");
+  fs.mkdirSync(path.join(OUT, "assets"), { recursive: true });
+  const cssPath = path.join(OUT, "assets", "tw.css");
+  execFileSync(process.execPath, [cli, "-c", cfgPath, "-i", inPath, "-o", cssPath, "--minify"], { stdio: "pipe" });
+  const css = fs.readFileSync(cssPath, "utf8");
+  if (css.length < 5000 || !css.includes(".max-w-7xl")) throw new Error("generated CSS looks incomplete");
+  const v = require("crypto").createHash("sha1").update(css).digest("hex").slice(0, 8);
+  html = html.replace(m[0], '<link rel="stylesheet" href="assets/tw.css?v=' + v + '" />');
+  fs.writeFileSync(file, html);
+  return css.length;
+}
+
 fs.rmSync(OUT, { recursive: true, force: true });
 copyDir(ROOT, OUT);
 const src = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
@@ -74,4 +103,10 @@ try {
   console.log("Prerendered index.html (" + Math.round(page.length / 1024) + " KB)");
 } catch (err) {
   console.log("::warning::Prerender skipped, publishing the page as is: " + err.message);
+}
+try {
+  const size = buildTailwind(path.join(OUT, "index.html"));
+  console.log("Built Tailwind CSS (" + Math.round(size / 1024) + " KB), CDN removed");
+} catch (err) {
+  console.log("::warning::Tailwind build skipped, keeping the CDN: " + err.message);
 }
